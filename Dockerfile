@@ -10,7 +10,7 @@ ARG TERRAFORM_DOCS_VERSION=0.18.0
 ARG INFRACOST_VERSION=0.10.40
 ARG HELM_VERSION=3.14.3
 ARG HELMFILE_VERSION=1.2.3
-ARG KUBECTL_VERSION=1.29.4
+ARG KUBECTL_VERSION=1.35.10
 ARG HELM_DIFF_VERSION=3.12.2
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -19,8 +19,11 @@ ARG HELM_DIFF_VERSION=3.12.2
 RUN sudo apt-get update && \
     sudo apt-get install -y git unzip zip jq openssh-client curl git-lfs perl && \
     sudo apt-get clean && \
-    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
-    sudo apt-get install -y nodejs
+    curl -fsSL --retry 5 --retry-all-errors https://deb.nodesource.com/setup_24.x -o /tmp/nodesource_setup.sh && \
+    sudo -E bash /tmp/nodesource_setup.sh && \
+    rm /tmp/nodesource_setup.sh && \
+    sudo apt-get install -y nodejs && \
+    node --version | grep -q '^v24\.'
 
 # Install Python 3.11 and pip3 securely
 RUN sudo apt-get update && \
