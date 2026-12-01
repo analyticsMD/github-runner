@@ -41,7 +41,7 @@ RUN python3 -m pip install --upgrade pip setuptools wheel
 # ──────────────────────────────────────────────────────────────────────────────
 # AWS CLI v2
 # ──────────────────────────────────────────────────────────────────────────────
-RUN curl https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip \
+RUN curl -fsSL --retry 5 --retry-all-errors https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip \
     && sudo unzip awscliv2.zip \
     && sudo ./aws/install \
     && sudo rm -rf aws awscliv2.zip
@@ -127,8 +127,9 @@ ENV HELM_DATA_HOME=/usr/local/share/helm
 RUN sudo mkdir -p ${HELM_DATA_HOME} && sudo chown $(whoami) ${HELM_DATA_HOME} && \
     helm plugin install https://github.com/databus23/helm-diff --version v${HELM_DIFF_VERSION}
 
-# Fail the build if any tool is missing. The install blocks above stop on the
-# first error (set -e), and this check catches anything that slips through.
+# Fail the build if any tool is missing from PATH. Only the IaC and Kubernetes
+# blocks above run under set -e; this catches a tool skipped anywhere else.
+# It checks presence only, not version or architecture.
 RUN set -eu; \
     for tool in atmos terraform tfcmt terraform-docs infracost helm helmfile kubectl aws node python3; do \
         command -v "$tool" >/dev/null || { echo "ERROR: $tool is not installed" >&2; exit 1; }; \
