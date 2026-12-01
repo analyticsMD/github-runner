@@ -23,7 +23,7 @@ on:
       bottlerocket_ami_param:
         description: "SSM param path for the Bottlerocket AMI (must match the cluster k8s version)"
         required: true
-        default: "/aws/service/bottlerocket/aws-k8s-1.33/x86_64/latest/image_id"
+        default: "/aws/service/bottlerocket/aws-k8s-1.35/x86_64/latest/image_id"
       snapshot_size:
         description: "Builder data-volume size in GiB (must fit all cached images)"
         required: true
@@ -65,7 +65,7 @@ env:
   # workflow_run (image-rebuild) trigger carries NO inputs, so these are used.
   DEFAULT_IMAGES: "351480950201.dkr.ecr.us-west-2.amazonaws.com/github-runner:latest"
   DEFAULT_REGION: "us-west-2"
-  DEFAULT_BR_AMI_PARAM: "/aws/service/bottlerocket/aws-k8s-1.33/x86_64/latest/image_id"
+  DEFAULT_BR_AMI_PARAM: "/aws/service/bottlerocket/aws-k8s-1.35/x86_64/latest/image_id"
   DEFAULT_SNAPSHOT_SIZE: "200"
   DEFAULT_INSTANCE_ROLE: "KarpenterNodeRole-prod-eks-cluster"
   DEFAULT_SUBNET_ID: "subnet-071a8bf1ba92508f3"
