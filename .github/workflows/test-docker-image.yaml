@@ -93,5 +93,6 @@ jobs:
 
           echo "Checking AWS CLI..."
           docker run --rm $IMAGE aws --version
+          docker run --rm $IMAGE gh --version
 
           echo "✅ All tools verified successfully!"
