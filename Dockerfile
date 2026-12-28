@@ -25,6 +25,19 @@ RUN sudo apt-get update && \
     sudo apt-get install -y nodejs && \
     node --version | grep -q '^v24\.'
 
+# GitHub CLI, from GitHub's apt repository. Workflows call `gh api` and `gh release`.
+RUN sudo mkdir -p -m 755 /etc/apt/keyrings && \
+    curl -fsSL --retry 5 --retry-all-errors https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+        | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null && \
+    sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+        | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null && \
+    sudo apt-get update && \
+    sudo apt-get install -y gh && \
+    sudo apt-get clean && \
+    sudo rm -rf /var/lib/apt/lists/* && \
+    gh --version
+
 # Install Python 3.11 and pip3 securely
 RUN sudo apt-get update && \
     sudo apt-get install -y software-properties-common && \
@@ -134,7 +147,7 @@ RUN sudo mkdir -p ${HELM_DATA_HOME} && sudo chown $(whoami) ${HELM_DATA_HOME} &&
 # blocks above run under set -e; this catches a tool skipped anywhere else.
 # It checks presence only, not version or architecture.
 RUN set -eu; \
-    for tool in atmos terraform tfcmt terraform-docs infracost helm helmfile kubectl aws node python3; do \
+    for tool in atmos terraform tfcmt terraform-docs infracost helm helmfile kubectl aws node python3 gh; do \
         command -v "$tool" >/dev/null || { echo "ERROR: $tool is not installed" >&2; exit 1; }; \
     done; \
     helm plugin list | grep -q '^diff' || { echo "ERROR: helm-diff plugin is not installed" >&2; exit 1; }; \

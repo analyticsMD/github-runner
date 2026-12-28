@@ -2,6 +2,7 @@
 
 Using GitHub's actions-runner base image and adding the following:
 - git (Funny but true)
+- gh (GitHub CLI)
 - jq
 - nodejs
 - openssh-client
